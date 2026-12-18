@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>냉장고 털이 레시피</title>
+<meta name="claude:search" content="냉장고에 있는 재료를 체크하면 지금 바로 만들 수 있는 요리와 재료 1~2개만 더 있으면 되는 요리를 골라 주는 한국 집밥 레시피 도우미입니다. 김치볶음밥, 계란말이, 된장찌개 같은 기본 레시피 30여 개에 내 레시피를 추가·수정·삭제할 수 있고, 오늘 뭐 먹지 랜덤 뽑기 버튼이 있습니다. 고추장빛 빨간 머리띠와 열린 냉장고 그림, 재료 칩과 레시피 카드로 된 화면이고, 휴대폰에서는 아래 탭으로 냉장고와 추천 요리를 오갑니다. 냉장고 파먹기, 재료로 요리 찾기 앱과 비슷합니다.">
+<meta name="theme-color" content="#c4361f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1a1311);--card:light-dark(#fbf6f3,#251b18);--line:light-dark(#eadfd9,#3a2c27);
+--ink:light-dark(#1f1714,#f5ece8);--mute:light-dark(#6d5f59,#b9a8a1);
+--red:light-dark(#c4361f,#e5533a);--band:light-dark(#c4361f,#5a1a10);--bandink:#fff8f4;
+--green:light-dark(#2f7d3c,#6fc27c);--greenbg:light-dark(#e3f2e4,#1f3323);
+--nobg:light-dark(#fde8e3,#40201a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+
+/* 머리띠 */
+#top{background:var(--band);color:var(--bandink);padding-block:clamp(20px,3.5vw,40px)}
+#top .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:24px;align-items:center}
+#top h1{font-size:clamp(36px,6vw,52px)}
+#top p{margin:10px 0 18px;max-width:34em;opacity:.92}
+#top svg{width:100%;height:auto;display:block}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.big{min-height:48px;padding:0 22px;border-radius:999px;border:0;background:#fff8f4;color:#9e2512;font-weight:700}
+.big:hover{background:#fff}
+.ghost{min-height:48px;padding:0 20px;border-radius:999px;border:2px solid rgba(255,248,244,.7);background:none;color:#fff8f4;font-weight:500}
+#pick{margin-top:14px;min-height:28px;font-size:18px}
+#pick b{font-family:"Do Hyeon",sans-serif;font-weight:400;font-size:26px}
+#pick button{margin-left:8px;background:none;border:0;color:#fff8f4;text-decoration:underline;min-height:44px;padding:0 4px}
+
+/* 본문 */
+main .in{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,3vw,40px);padding-block:28px 56px}
+aside{align-self:start;position:sticky;top:12px}
+@media(max-width:860px){#top .in{grid-template-columns:minmax(0,1fr) minmax(0,150px)}main .in{grid-template-columns:minmax(0,1fr)}aside{position:static}}
+h2{font-size:30px;margin-bottom:12px}
+.srch{display:flex;gap:8px;margin-bottom:10px}
+.srch input{flex:1;min-height:46px;padding:0 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+.srch input:focus{border-color:var(--red);outline:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px;color:var(--mute);font-size:14px}
+.row label{display:flex;gap:6px;align-items:center;min-height:44px;cursor:pointer}
+.row input{width:20px;height:20px;accent-color:var(--red)}
+.link{background:none;border:0;color:var(--red);font-weight:500;min-height:44px;padding:0 4px;font-size:14px}
+.cat{margin-top:12px}
+.cat h3{font-family:"Noto Sans KR",sans-serif;font-size:14px;font-weight:700;color:var(--mute);margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:0 13px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-size:15px}
+.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+:root[data-theme=dark] .chip[aria-pressed=true]{color:#102414}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chip[aria-pressed=true]{color:#102414}}
+.chip.add{border-style:dashed;color:var(--red)}
+.chip.basic[aria-pressed=false]{opacity:.55}
+
+/* 결과 */
+.grp{margin-bottom:34px}
+.grp h2 small{font-family:"Noto Sans KR",sans-serif;font-size:15px;color:var(--mute);margin-left:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.card{background:var(--card);border-radius:16px;padding:16px 16px 12px;border:1.5px solid transparent}
+.card.flash{border-color:var(--red);animation:pop .7s ease}
+@keyframes pop{40%{transform:scale(1.03)}}
+@media(prefers-reduced-motion:reduce){.card.flash{animation:none}}
+.card h3{font-size:25px}
+.meta{color:var(--mute);font-size:14px;margin:4px 0 8px;display:flex;gap:8px;flex-wrap:wrap}
+.tag{background:var(--red);color:#fff;border-radius:6px;padding:0 6px;font-size:13px}
+.lack{color:var(--red);font-weight:700;font-size:15px;margin:0 0 8px}
+.pills{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 6px;padding:0;list-style:none}
+.pills li{font-size:14px;padding:2px 9px;border-radius:999px}
+.y{background:var(--greenbg);color:var(--green)}
+.n{background:var(--nobg);color:var(--red);font-weight:700}
+.n::after{content:" 없음";font-weight:400}
+.o{border:1px dashed var(--line);color:var(--mute)}
+.lbl{font-size:13px;color:var(--mute);margin:6px 0 3px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--red);font-weight:500}
+details ol{margin:0 0 8px;padding-left:1.3em}
+details ol li{margin-bottom:4px}
+.own{display:flex;gap:6px;justify-content:flex-end}
+.own button{min-height:40px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:14px}
+.own .del.sure{background:var(--red);color:#fff;border-color:var(--red)}
+.empty{background:var(--card);border-radius:16px;padding:20px;color:var(--mute)}
+#rest>summary{font-family:"Do Hyeon",sans-serif;font-size:22px;color:var(--ink)}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+
+/* 폼 */
+dialog{border:0;border-radius:20px;padding:0;width:min(560px,calc(100% - 24px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(20,10,8,.55)}
+form{padding:22px;display:grid;gap:12px}
+form label{display:grid;gap:4px;font-size:14px;font-weight:500}
+form label span{color:var(--mute);font-weight:400;font-size:13px}
+form input,form select,form textarea{min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card)}
+form textarea{min-height:110px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.fbtn{display:flex;gap:8px;justify-content:flex-end}
+.fbtn button{min-height:46px;padding:0 20px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-weight:500}
+.fbtn .ok{background:var(--red);border-color:var(--red);color:#fff}
+#err{color:var(--red);font-size:14px;margin:0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 18px;border-radius:999px;display:none;align-items:center;gap:10px;max-width:calc(100% - 24px)}
+#toast.on{display:flex}
+#toast button{white-space:nowrap;background:none;border:0;color:inherit;text-decoration:underline;min-height:40px;padding:0 10px}
+
+/* 휴대폰: 아래 탭으로 냉장고 / 추천 오가기 */
+#tabs{display:none}
+@media(max-width:760px){
+ #top{padding-block:14px 16px}
+ #top .in{grid-template-columns:minmax(0,1fr) 76px;gap:12px}
+ #top svg{max-width:76px;margin:0;order:0}
+ #top h1{font-size:32px}
+ #top p{display:none}
+ .acts{margin-top:12px;gap:8px}
+ .acts{flex-wrap:nowrap}
+ .big,.ghost{min-height:44px;padding:0 12px;font-size:15px;white-space:nowrap}
+ #pick{font-size:15px;margin-top:8px;min-height:0}
+ #pick b{font-size:22px}
+ main .in{padding-block:12px 100px}
+ body[data-tab=ing] #res,body[data-tab=res] aside{display:none}
+ aside h2{display:none}
+ .srch{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0;margin:0}
+ .chip{min-height:44px;padding:0 15px;font-size:16px}
+ .grp h2{font-size:26px}
+ #tabs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+ #tabs button{min-height:62px;border:0;background:none;font-weight:700;font-size:17px;color:var(--mute)}
+ #tabs button[aria-selected=true]{color:var(--red);box-shadow:inset 0 3px 0 var(--red)}
+ #tabs b{display:inline-block;min-width:24px;padding:0 7px;margin-left:6px;border-radius:999px;background:var(--red);color:#fff;font-size:13px;line-height:22px}
+ dialog{width:100%;max-width:none;max-height:92%;margin:auto 0 0;border-radius:20px 20px 0 0}
+ #toast{bottom:80px}
+}
+</style>
+</head>
+<body>
+<header id="top" class="band">
+ <div class="in">
+  <div>
+   <h1>냉장고 털이 레시피</h1>
+   <p>냉장고에 있는 재료를 눌러 두면, 지금 바로 만들 수 있는 집밥과 한두 개만 더 사면 되는 요리를 골라 줘요.</p>
+   <div class="acts">
+    <button class="big" id="rand" type="button">오늘 뭐 먹지?</button>
+    <button class="ghost" id="new" type="button">내 레시피 추가</button>
+   </div>
+   <div id="pick" aria-live="polite"></div>
+  </div>
+  <svg viewBox="0 0 260 230" aria-hidden="true">
+   <defs>
+    <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe9"/><stop offset="1" stop-color="#e6eef0"/></linearGradient>
+    <linearGradient id="gd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f1ee"/><stop offset="1" stop-color="#d6d0cc"/></linearGradient>
+   </defs>
+   <ellipse cx="120" cy="222" rx="110" ry="7" fill="#000" opacity=".18"/>
+   <rect x="20" y="10" width="150" height="208" rx="16" fill="#efe9e5"/>
+   <rect x="30" y="20" width="130" height="188" rx="8" fill="url(#gl)"/>
+   <rect x="30" y="20" width="130" height="10" fill="#fff" opacity=".7"/>
+   <g stroke="#c9d4d7" stroke-width="3"><line x1="30" y1="80" x2="160" y2="80"/><line x1="30" y1="140" x2="160" y2="140"/></g>
+   <!-- 김치통 -->
+   <rect x="40" y="44" width="46" height="34" rx="5" fill="#d8432a"/><rect x="38" y="38" width="50" height="9" rx="3" fill="#7a2a1c"/><rect x="44" y="52" width="38" height="5" rx="2" fill="#f28a6c" opacity=".7"/>
+   <!-- 우유팩 -->
+   <path d="M100 48l10-10h14l10 10v30h-34z" fill="#fff"/><path d="M100 48h34v30h-34z" fill="#fff"/><rect x="100" y="58" width="34" height="10" fill="#3a7bd5"/><path d="M117 38v10" stroke="#ddd" stroke-width="2"/>
+   <!-- 계란판 -->
+   <rect x="38" y="122" width="74" height="16" rx="4" fill="#cdb79a"/>
+   <g fill="#fff4e2"><ellipse cx="48" cy="120" rx="7" ry="9"/><ellipse cx="63" cy="120" rx="7" ry="9"/><ellipse cx="78" cy="120" rx="7" ry="9"/><ellipse cx="93" cy="120" rx="7" ry="9"/></g>
+   <!-- 두부 -->
+   <rect x="118" y="112" width="34" height="26" rx="4" fill="#fdfcf7" stroke="#d9d4c8"/><rect x="118" y="112" width="34" height="8" rx="3" fill="#8bc3e8"/>
+   <!-- 대파 -->
+   <g transform="rotate(-8 95 180)"><rect x="40" y="172" width="70" height="9" rx="4" fill="#f6f6ee"/><path d="M108 172l40-6v8l-40 7z" fill="#4c9a3f"/><path d="M108 176l38 6-1 6-37-6z" fill="#6cbc58"/></g>
+   <!-- 문 -->
+   <path d="M170 10l70 18v172l-70 18z" fill="url(#gd)"/>
+   <path d="M180 60l50 10M180 120l50 6M180 172l50-2" stroke="#bfb7b2" stroke-width="3"/>
+   <rect x="186" y="44" width="10" height="16" rx="2" fill="#c4361f"/><rect x="200" y="44" width="10" height="18" rx="2" fill="#e8b23a"/><rect x="214" y="46" width="10" height="18" rx="2" fill="#2f7d3c"/>
+   <rect x="188" y="100" width="14" height="22" rx="3" fill="#7a4a2a"/><rect x="208" y="102" width="12" height="20" rx="3" fill="#b53b25"/>
+   <rect x="174" y="100" width="5" height="44" rx="2" fill="#9b938e"/>
+  </svg>
+ </div>
+</header>
+
+<main class="band">
+ <div class="in">
+  <aside>
+   <h2>냉장고에 있는 것</h2>
+   <div class="srch"><input id="q" type="search" placeholder="재료 검색 또는 새 재료 입력" autocomplete="off" aria-label="재료 검색"></div>
+   <div class="row">
+    <label><input type="checkbox" id="basics"> 기본 양념은 있다고 치기</label>
+    <span><b id="cnt">0</b>개 선택 <button class="link" id="clear" type="button">모두 해제</button></span>
+   </div>
+   <div id="ings"></div>
+   <p class="note" id="sample"></p>
+  </aside>
+  <section id="res" aria-live="polite"></section>
+ </div>
+</main>
+<nav id="tabs" role="tablist" aria-label="화면 전환"><button type="button" role="tab" id="t-ing" data-t="ing">냉장고<b id="b-ing">0</b></button><button type="button" role="tab" id="t-res" data-t="res">바로 가능<b id="b-res">0</b></button></nav>
+
+<dialog id="dlg">
+ <form id="frm" method="dialog">
+  <h2 id="ftitle">내 레시피 추가</h2>
+  <label>요리 이름<input id="f-name" required maxlength="40" placeholder="예: 스팸 계란 볶음밥"></label>
+  <div class="two">
+   <label>시간(분)<input id="f-time" type="number" min="1" max="600" value="15"></label>
+   <label>난이도<select id="f-diff"><option value="1">쉬움</option><option value="2">보통</option><option value="3">어려움</option></select></label>
+  </div>
+  <label>꼭 필요한 재료 <span>쉼표로 구분</span><input id="f-ing" placeholder="스팸, 계란, 밥"></label>
+  <label>있으면 좋은 재료 <span>쉼표로 구분</span><input id="f-opt" placeholder="대파, 김"></label>
+  <label>양념 <span>쉼표로 구분</span><input id="f-sea" placeholder="간장, 참기름"></label>
+  <label>만드는 법 <span>한 줄에 한 단계</span><textarea id="f-steps" placeholder="스팸을 깍둑썰어 볶는다&#10;계란을 넣고 스크램블한다&#10;밥을 넣고 간장으로 간한다"></textarea></label>
+  <p id="err"></p>
+  <div class="fbtn"><button type="button" id="cancel">취소</button><button type="submit" class="ok" id="save">저장</button></div>
+ </form>
+</dialog>
+<div id="toast" role="status"><span id="tmsg"></span><button id="undo" type="button">되돌리기</button></div>
+
+<script>
+{
+const CATS=[
+ ['채소',['양파','대파','감자','당근','애호박','양배추','콩나물','시금치','무','오이','부추','버섯','청양고추']],
+ ['고기·해물',['돼지고기','소고기','닭고기','참치캔','스팸','소시지','어묵','오징어']],
+ ['계란·두부·유제품',['계란','두부','치즈','버터']],
+ ['밥·면·가루',['밥','소면','라면','떡','부침가루','카레가루','김','미역']],
+ ['김치·소스',['김치','고추장','된장','마요네즈','케첩','식초']],
+ ['기본 양념',['소금','간장','설탕','식용유','참기름','고춧가루','다진마늘','후추','참깨']]
+];
+const BASIC=new Set(CATS[5][1]);
+const ALIAS={'달걀':'계란','파':'대파','쪽파':'대파','마늘':'다진마늘','쌀밥':'밥','햄':'스팸','참치':'참치캔','국수':'소면','밀가루':'부침가루','튀김가루':'부침가루','떡볶이떡':'떡','깨':'참깨','통깨':'참깨','고추':'청양고추','팽이버섯':'버섯','표고버섯':'버섯','새송이버섯':'버섯','삼겹살':'돼지고기','앞다리살':'돼지고기','다짐육':'돼지고기','닭':'닭고기','배추김치':'김치','오뎅':'어묵','소세지':'소시지','기름':'식용유','슬라이스치즈':'치즈','모짜렐라':'치즈'};
+const norm=s=>{s=String(s).trim().replace(/\s+/g,' ');return ALIAS[s]||s};
+
+// 기본 레시피: n 이름, t 분, d 난이도(1~3), i 꼭 필요, o 있으면 좋음, s 양념, st 순서
+const BASE=[
+ {n:'김치볶음밥',t:15,d:1,i:['김치','밥'],o:['계란','대파','스팸'],s:['식용유','설탕','고춧가루','간장','참기름'],st:['대파를 송송 썰어 기름에 볶아 파기름을 낸다','김치를 잘게 썰어 넣고 설탕 약간과 함께 충분히 볶는다','밥을 넣고 간장·고춧가루로 간하며 고루 볶는다','불을 끄고 참기름을 두른 뒤 계란프라이를 올린다']},
+ {n:'계란말이',t:10,d:1,i:['계란'],o:['대파','당근','양파'],s:['소금','식용유'],st:['계란 3~4개를 풀고 잘게 다진 채소와 소금을 넣는다','약불 팬에 기름을 얇게 두르고 계란물을 1/3만 붓는다','반쯤 익으면 한쪽 끝부터 돌돌 말고, 남은 계란물을 부어 이어서 만다','한 김 식힌 뒤 도톰하게 썬다']},
+ {n:'된장찌개',t:25,d:2,i:['된장','두부','애호박'],o:['양파','감자','버섯','청양고추','대파'],s:['다진마늘','고춧가루'],st:['물(또는 쌀뜨물) 500ml에 된장 2큰술을 푼다','감자·양파를 넣고 끓기 시작하면 5분 끓인다','애호박·두부·버섯을 넣고 5분 더 끓인다','다진마늘, 대파, 청양고추를 넣고 한소끔 끓여 마무리한다']},
+ {n:'제육볶음',t:25,d:2,i:['돼지고기','고추장','양파'],o:['대파','당근','양배추','청양고추'],s:['고춧가루','간장','설탕','다진마늘','참기름','식용유'],st:['고추장 2, 고춧가루 1, 간장 1, 설탕 1, 다진마늘 1 비율로 양념장을 만든다','돼지고기를 양념장에 버무려 10분 이상 재운다','팬에 고기를 먼저 볶다가 익으면 채소를 넣고 센불에 볶는다','참기름과 깨를 뿌려 마무리한다']},
+ {n:'참치마요덮밥',t:10,d:1,i:['참치캔','마요네즈','밥'],o:['계란','양파','김'],s:['간장','설탕'],st:['참치는 기름을 빼고 마요네즈와 섞는다','채 썬 양파를 볶다가 간장·설탕을 조금 넣어 졸인다','계란을 스크램블로 익힌다','밥 위에 양파, 계란, 참치마요를 올리고 김가루를 뿌린다']},
+ {n:'김치찌개',t:30,d:2,i:['김치','돼지고기'],o:['두부','양파','대파','청양고추'],s:['고춧가루','다진마늘','설탕'],st:['냄비에 돼지고기와 김치를 넣고 기름에 달달 볶는다','물을 자작하게 붓고 15분 정도 끓인다','두부·양파를 넣고 5분 더 끓인다','다진마늘·대파를 넣고 고춧가루와 설탕으로 맛을 맞춘다']},
+ {n:'참치김치찌개',t:20,d:1,i:['김치','참치캔'],o:['두부','양파','대파'],s:['고춧가루','다진마늘','식용유'],st:['김치를 기름에 볶는다','물을 붓고 10분 끓인다','참치를 기름째 넣고 두부·양파를 넣어 5분 더 끓인다','대파·다진마늘을 넣고 고춧가루로 간한다']},
+ {n:'계란찜',t:15,d:1,i:['계란'],o:['대파','당근'],s:['소금','참기름'],st:['계란 3개에 같은 양의 물과 소금을 넣고 곱게 푼다','뚝배기에 붓고 중불에서 바닥을 저어 가며 익힌다','몽글몽글해지면 대파를 올리고 뚜껑을 덮어 약불로 2~3분 둔다','참기름 몇 방울을 떨어뜨린다']},
+ {n:'계란국',t:10,d:1,i:['계란'],o:['대파'],s:['소금','간장','다진마늘'],st:['물 600ml를 끓이고 다진마늘을 넣는다','간장 조금과 소금으로 간한다','풀어 둔 계란을 둘러 붓고 젓지 말고 30초 기다린다','대파를 넣고 한소끔 끓인다']},
+ {n:'부대찌개',t:25,d:2,i:['스팸','소시지','김치'],o:['라면','두부','대파','양파','치즈'],s:['고추장','고춧가루','다진마늘','간장'],st:['고추장 1, 고춧가루 2, 간장 1, 다진마늘 1로 양념장을 만든다','냄비에 스팸·소시지·김치·두부·양파를 둘러 담는다','양념장을 올리고 물을 부어 끓인다','라면 사리와 대파를 넣고 면이 익으면 치즈를 올린다']},
+ {n:'감자조림',t:25,d:1,i:['감자'],o:['양파','당근'],s:['간장','설탕','식용유','다진마늘','참깨'],st:['감자를 깍둑썰어 찬물에 담가 전분을 뺀다','기름에 감자를 볶다가 겉이 투명해지면 물 1컵, 간장 3, 설탕 1을 넣는다','뚜껑을 덮고 중약불로 졸이다가 양파·당근을 넣는다','국물이 거의 없어지면 다진마늘과 깨를 넣는다']},
+ {n:'감자채볶음',t:15,d:1,i:['감자'],o:['양파','당근'],s:['소금','식용유','후추','참깨'],st:['감자를 얇게 채 썰어 찬물에 헹군 뒤 물기를 뺀다','기름 두른 팬에 감자채를 볶는다','투명해지면 양파·당근을 넣고 소금·후추로 간한다','깨를 뿌려 마무리한다']},
+ {n:'어묵볶음',t:10,d:1,i:['어묵'],o:['양파','당근','청양고추'],s:['간장','설탕','식용유','다진마늘','참깨'],st:['어묵을 먹기 좋게 썰어 뜨거운 물에 한 번 데친다','기름에 양파를 볶다가 어묵을 넣는다','간장 1.5, 설탕 0.5, 다진마늘을 넣고 볶는다','깨를 뿌린다']},
+ {n:'어묵탕',t:20,d:1,i:['어묵','무'],o:['대파','청양고추'],s:['간장','다진마늘','소금'],st:['무를 납작하게 썰어 물에 넣고 10분 끓인다','어묵을 넣고 5분 더 끓인다','간장과 소금으로 간하고 다진마늘을 넣는다','대파·청양고추를 넣고 한소끔 끓인다']},
+ {n:'콩나물국',t:15,d:1,i:['콩나물'],o:['대파','청양고추'],s:['소금','다진마늘','간장'],st:['물에 콩나물을 넣고 뚜껑을 덮은 채 5분 끓인다','다진마늘을 넣고 소금·간장으로 간한다','대파·청양고추를 넣고 1분 더 끓인다']},
+ {n:'콩나물무침',t:10,d:1,i:['콩나물'],o:['대파'],s:['소금','다진마늘','참기름','참깨','고춧가루'],st:['콩나물을 소금 약간 넣은 물에 뚜껑 덮고 4~5분 삶는다','찬물에 헹궈 물기를 뺀다','다진마늘·대파·소금·참기름·깨로 무친다(빨갛게 하려면 고춧가루)']},
+ {n:'시금치나물',t:10,d:1,i:['시금치'],o:[],s:['소금','다진마늘','참기름','참깨'],st:['끓는 소금물에 시금치를 30초 데친다','찬물에 헹궈 물기를 꼭 짠다','다진마늘·소금·참기름·깨로 조물조물 무친다']},
+ {n:'애호박볶음',t:10,d:1,i:['애호박'],o:['양파'],s:['소금','다진마늘','식용유','참기름','참깨'],st:['애호박을 반달 모양으로 썬다','기름에 다진마늘을 볶다가 애호박·양파를 넣는다','소금으로 간하고 살짝 투명해질 때까지 볶는다','참기름과 깨로 마무리한다']},
+ {n:'오이무침',t:10,d:1,i:['오이','식초'],o:['양파'],s:['소금','고춧가루','설탕','다진마늘','참기름','참깨'],st:['오이를 얇게 썰어 소금에 10분 절인 뒤 물기를 짠다','고춧가루·식초·설탕·다진마늘을 넣고 무친다','참기름과 깨를 넣는다']},
+ {n:'두부조림',t:20,d:1,i:['두부'],o:['대파','양파','청양고추'],s:['간장','고춧가루','설탕','다진마늘','식용유','참기름'],st:['두부를 도톰하게 썰어 기름에 앞뒤로 노릇하게 굽는다','간장 3, 고춧가루 1, 설탕 0.5, 다진마늘, 물 반 컵으로 양념장을 만든다','두부 위에 양념장과 대파를 올리고 약불로 졸인다','참기름을 두른다']},
+ {n:'두부김치',t:20,d:1,i:['두부','김치','돼지고기'],o:['양파','대파'],s:['설탕','고춧가루','식용유','참기름','참깨'],st:['두부를 끓는 물에 데쳐 도톰하게 썬다','기름에 돼지고기를 볶다가 김치·양파를 넣는다','설탕·고춧가루로 맛을 맞추고 대파를 넣는다','참기름·깨를 뿌리고 두부와 함께 담는다']},
+ {n:'스팸마요덮밥',t:15,d:1,i:['스팸','마요네즈','밥','계란'],o:['김','양파'],s:['간장','설탕','식용유'],st:['스팸을 깍둑썰어 노릇하게 굽는다','간장 1, 설탕 0.5, 물 2를 넣어 졸인다','계란을 스크램블로 익힌다','밥 위에 계란, 스팸을 얹고 마요네즈와 김가루를 뿌린다']},
+ {n:'간장계란밥',t:5,d:1,i:['계란','밥'],o:['김','버터'],s:['간장','참기름','식용유'],st:['계란프라이를 반숙으로 부친다','따뜻한 밥 위에 올린다(버터가 있으면 한 조각)','간장 1, 참기름 0.5를 두르고 김을 부숴 올려 비빈다']},
+ {n:'떡볶이',t:20,d:1,i:['떡','고추장'],o:['어묵','대파','계란','양배추'],s:['고춧가루','설탕','간장','다진마늘'],st:['물 2컵에 고추장 2, 고춧가루 1, 설탕 1.5, 간장 1, 다진마늘을 풀어 끓인다','떡과 어묵을 넣고 저어 가며 끓인다','양배추·대파·삶은 계란을 넣는다','국물이 걸쭉해질 때까지 졸인다']},
+ {n:'잔치국수',t:25,d:2,i:['소면'],o:['애호박','당근','계란','김','김치'],s:['간장','소금','참기름'],st:['물(멸치육수면 더 좋음)을 끓여 간장·소금으로 간한다','애호박·당근을 채 썰어 볶고, 계란은 지단을 부친다','소면을 삶아 찬물에 비벼 헹군다','그릇에 면을 담고 뜨거운 국물을 부어 고명을 얹는다']},
+ {n:'비빔국수',t:15,d:1,i:['소면','고추장','식초'],o:['오이','김치','계란','김'],s:['설탕','참기름','고춧가루','참깨'],st:['고추장 2, 식초 1.5, 설탕 1, 고춧가루 0.5, 참기름 1로 양념장을 만든다','소면을 삶아 찬물에 헹궈 물기를 뺀다','잘게 썬 김치·오이와 함께 양념장에 비빈다','삶은 계란과 깨를 올린다']},
+ {n:'김치전',t:20,d:1,i:['김치','부침가루'],o:['양파','청양고추','오징어'],s:['식용유'],st:['김치를 잘게 썰고 김치 국물도 조금 준비한다','부침가루와 물, 김치 국물을 섞어 반죽한다','김치·양파·오징어를 넣고 섞는다','기름을 넉넉히 두르고 얇게 펴서 앞뒤로 바삭하게 부친다']},
+ {n:'부추전',t:20,d:1,i:['부추','부침가루'],o:['양파','청양고추','오징어'],s:['식용유','소금','간장'],st:['부추를 5cm 길이로 썬다','부침가루와 찬물로 묽게 반죽하고 소금으로 간한다','부추·양파·오징어를 넣고 섞는다','기름에 얇게 펴 부치고, 간장에 식초나 고춧가루를 섞어 찍어 먹는다']},
+ {n:'미역국',t:30,d:1,i:['미역'],o:['소고기'],s:['참기름','간장','다진마늘','소금'],st:['마른 미역을 물에 20분 불려 먹기 좋게 자른다','참기름에 소고기와 미역을 달달 볶는다','물을 붓고 15분 이상 끓인다','간장·다진마늘·소금으로 간한다']},
+ {n:'소고기무국',t:35,d:2,i:['소고기','무'],o:['대파'],s:['참기름','간장','다진마늘','소금'],st:['무를 나박썰기 한다','참기름에 소고기를 볶다가 무를 넣고 함께 볶는다','물을 붓고 무가 투명해질 때까지 20분 끓인다','간장·다진마늘·소금으로 간하고 대파를 넣는다']},
+ {n:'소불고기',t:30,d:2,i:['소고기','양파'],o:['당근','대파','버섯'],s:['간장','설탕','다진마늘','참기름','후추','참깨'],st:['간장 4, 설탕 2, 다진마늘 1, 참기름 1, 후추 약간으로 양념장을 만든다','얇은 소고기를 양념장에 30분 정도 재운다','양파·당근·버섯과 함께 센불에 볶는다','대파와 깨를 넣는다']},
+ {n:'닭볶음탕',t:45,d:3,i:['닭고기','감자','고추장'],o:['양파','당근','대파','청양고추'],s:['고춧가루','간장','설탕','다진마늘'],st:['닭을 끓는 물에 한 번 데쳐 헹군다','고추장 2, 고춧가루 2, 간장 4, 설탕 1, 다진마늘 2로 양념장을 만든다','냄비에 닭, 양념장, 물 3컵을 넣고 15분 끓인다','감자·당근을 넣고 15분, 양파·대파를 넣고 5분 더 졸인다']},
+ {n:'카레라이스',t:35,d:1,i:['카레가루','감자','양파','밥'],o:['당근','돼지고기'],s:['식용유'],st:['감자·당근·양파·고기를 깍둑썬다','기름에 고기와 채소를 볶는다','물을 붓고 채소가 익을 때까지 15분 끓인다','불을 줄이고 카레가루를 풀어 저어 가며 걸쭉하게 끓여 밥에 얹는다']},
+ {n:'오므라이스',t:20,d:2,i:['계란','밥','케첩'],o:['양파','당근','스팸','버터'],s:['소금','식용유'],st:['양파·당근·햄을 잘게 썰어 볶는다','밥과 케첩을 넣고 볶아 소금으로 간한다','계란 2개를 풀어 팬에 얇게 부친다','볶음밥을 올려 계란으로 감싸고 케첩을 뿌린다']},
+ {n:'소시지야채볶음',t:15,d:1,i:['소시지','케첩','양파'],o:['당근','대파','고추장'],s:['설탕','식용유'],st:['소시지에 칼집을 내고 끓는 물에 살짝 데친다','기름에 양파·당근을 볶다가 소시지를 넣는다','케첩 2, 설탕 0.5(고추장 조금)를 넣고 볶는다']}
+].map((r,k)=>({...r,id:'b'+k}));
+
+const K='fridge.v1';
+let S={have:['계란','김치','밥','양파','대파','두부','감자'],basics:true,extra:[],mine:[],sample:true};
+try{const v=JSON.parse(localStorage.getItem(K));if(v&&typeof v==='object')S={...S,...v}}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+let have=new Set(S.have);
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DIFF=['','쉬움','보통','어려움'];
+const has=x=>have.has(x)||(S.basics&&BASIC.has(x));
+const all=()=>BASE.concat(S.mine);
+let q='';
+
+$('basics').checked=!!S.basics;
+
+function known(){const k=new Set();CATS.forEach(c=>c[1].forEach(x=>k.add(x)));return k}
+function extras(){
+ const k=known(),e=new Set(S.extra.filter(x=>!k.has(x)));
+ S.mine.forEach(r=>[...r.i,...r.o,...r.s].forEach(x=>{if(!k.has(x))e.add(x)}));
+ return [...e];
+}
+function chip(x){const on=have.has(x)||(S.basics&&BASIC.has(x)&&!have.has('!'+x));
+ return `<button type="button" class="chip${BASIC.has(x)?' basic':''}" data-x="${esc(x)}" aria-pressed="${have.has(x)||(BASIC.has(x)&&S.basics)}">${esc(x)}</button>`}
+
+function drawIngs(){
+ const cats=CATS.concat(extras().length?[['직접 추가한 재료',extras()]]:[]);
+ const f=x=>!q||x.includes(q);
+ let h=cats.map(([c,xs])=>{const v=xs.filter(f);return v.length?`<div class="cat"><h3>${esc(c)}</h3><div class="chips">${v.map(chip).join('')}</div></div>`:''}).join('');
+ const nq=norm(q);
+ if(q&&!known().has(nq)&&!extras().includes(nq))h=`<div class="cat"><div class="chips"><button type="button" class="chip add" id="addq">+ '${esc(nq)}' 재료로 추가</button></div></div>`+h;
+ if(!h)h='<p class="note">찾는 재료가 없어요.</p>';
+ $('ings').innerHTML=h;
+ $('cnt').textContent=have.size;$('b-ing').textContent=have.size;
+ $('sample').textContent=S.sample?'처음이라 예시로 몇 개 눌러 뒀어요. 내 냉장고에 맞게 바꿔 보세요.':'';
+}
+
+function score(r){
+ const need=[...r.i,...r.s],miss=need.filter(x=>!has(x)),got=r.i.filter(has).length;
+ return {r,miss,got};
+}
+function card(o){
+ const r=o.r,mine=r.id[0]==='m';
+ const p=xs=>xs.map(x=>`<li class="${has(x)?'y':'n'}">${esc(x)}</li>`).join('');
+ return `<article class="card" id="c-${esc(r.id)}">
+ <h3>${esc(r.n)}</h3>
+ <div class="meta"><span>${esc(r.t)}분</span><span>${DIFF[r.d]||'쉬움'}</span>${mine?'<span class="tag">내 레시피</span>':''}</div>
+ ${o.miss.length?`<p class="lack">부족: ${o.miss.map(esc).join(', ')}</p>`:''}
+ <ul class="pills">${p(r.i)}</ul>
+ ${r.s.length?`<p class="lbl">양념</p><ul class="pills">${p(r.s)}</ul>`:''}
+ ${r.o.length?`<p class="lbl">있으면 좋아요</p><ul class="pills">${r.o.map(x=>`<li class="${has(x)?'y':'o'}">${esc(x)}</li>`).join('')}</ul>`:''}
+ <details><summary>만드는 법</summary><ol>${r.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></details>
+ ${mine?`<div class="own"><button type="button" data-ed="${esc(r.id)}">수정</button><button type="button" class="del" data-del="${esc(r.id)}">삭제</button></div>`:''}
+ </article>`;
+}
+let groups={ready:[],near:[],rest:[]};
+function drawRes(){
+ const sc=all().map(score),sort=(a,b)=>a.miss.length-b.miss.length||b.got-a.got||a.r.t-b.r.t;
+ groups={ready:sc.filter(o=>!o.miss.length).sort(sort),near:sc.filter(o=>o.miss.length&&o.miss.length<=2&&o.got>0).sort(sort)};
+ groups.rest=sc.filter(o=>!groups.ready.includes(o)&&!groups.near.includes(o)).sort(sort);
+ const restOpen=$('rest')?.open;$('b-res').textContent=groups.ready.length;
+ $('res').innerHTML=`
+ <div class="grp"><h2>지금 바로 가능<small>${groups.ready.length}개</small></h2>
+ ${groups.ready.length?`<div class="cards">${groups.ready.map(card).join('')}</div>`:'<p class="empty">아직 다 갖춘 요리가 없어요. 왼쪽에서 재료를 더 눌러 보세요.</p>'}</div>
+ <div class="grp"><h2>1~2개만 더 있으면<small>${groups.near.length}개</small></h2>
+ ${groups.near.length?`<div class="cards">${groups.near.map(card).join('')}</div>`:'<p class="empty">조금만 더 사면 되는 요리가 없어요.</p>'}</div>
+ <details id="rest"${restOpen?' open':''}><summary>나머지 레시피 ${groups.rest.length}개 보기</summary><div class="cards">${groups.rest.map(card).join('')}</div></details>`;
+}
+function draw(){drawIngs();drawRes();save()}
+function setHave(){S.have=[...have];S.sample=false}
+
+$('ings').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='addq'){const x=norm(q);if(!S.extra.includes(x))S.extra.push(x);have.add(x);setHave();q='';$('q').value='';draw();$('q').focus();return}
+ const x=b.dataset.x;if(!x)return;
+ if(BASIC.has(x)&&S.basics){S.basics=false;$('basics').checked=false;BASIC.forEach(y=>have.add(y));have.delete(x)}
+ else if(have.has(x))have.delete(x);else have.add(x);
+ setHave();draw();
+});
+$('q').addEventListener('input',e=>{q=e.target.value.trim();drawIngs()});
+$('q').addEventListener('keydown',e=>{
+ if(e.key!=='Enter'||!q)return;e.preventDefault();
+ const x=norm(q);if(!known().has(x)&&!S.extra.includes(x))S.extra.push(x);
+ have.add(x);setHave();q='';e.target.value='';draw();
+});
+$('basics').addEventListener('change',e=>{S.basics=e.target.checked;if(S.basics)BASIC.forEach(y=>have.delete(y));setHave();draw()});
+$('clear').addEventListener('click',()=>{have.clear();setHave();draw()});
+
+function tab(t){S.tab=t;document.body.dataset.tab=t;$('t-ing').setAttribute('aria-selected',t==='ing');$('t-res').setAttribute('aria-selected',t==='res');save()}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){tab(b.dataset.t);scrollTo(0,0)}});
+function show(id){
+ if(document.body.dataset.tab!=='res')tab('res');
+ const c=$('c-'+id);if(!c)return;
+ const rd=c.closest('#rest');if(rd)rd.open=true;
+ c.querySelector('details').open=true;
+ c.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});
+ c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');
+}
+let last='';
+$('rand').addEventListener('click',()=>{
+ let pool=groups.ready.length?groups.ready:groups.near.length?groups.near:groups.rest;
+ if(pool.length>1)pool=pool.filter(o=>o.r.id!==last);
+ const o=pool[Math.floor(Math.random()*pool.length)];if(!o)return;last=o.r.id;
+ const why=!o.miss.length?'지금 바로 만들 수 있어요':'부족: '+o.miss.join(', ');
+ $('pick').innerHTML=`오늘은 <b>${esc(o.r.n)}</b> 어때요? <span>(${esc(why)})</span><button type="button" id="go">레시피 보기</button>`;
+ $('go').onclick=()=>show(o.r.id);
+});
+
+// 내 레시피
+const dlg=$('dlg');let edit=null;
+const list=v=>[...new Set(v.split(/[,，、\n]/).map(norm).filter(Boolean))];
+function openForm(r){
+ edit=r?r.id:null;$('ftitle').textContent=r?'내 레시피 수정':'내 레시피 추가';$('err').textContent='';
+ $('f-name').value=r?r.n:'';$('f-time').value=r?r.t:15;$('f-diff').value=r?r.d:1;
+ $('f-ing').value=r?r.i.join(', '):'';$('f-opt').value=r?r.o.join(', '):'';$('f-sea').value=r?r.s.join(', '):'';
+ $('f-steps').value=r?r.st.join('\n'):'';
+ try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}
+ $('f-name').focus();
+}
+$('new').addEventListener('click',()=>openForm(null));
+$('cancel').addEventListener('click',()=>dlg.close());
+$('frm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const n=$('f-name').value.trim(),i=list($('f-ing').value);
+ if(!n){$('err').textContent='요리 이름을 적어 주세요.';return}
+ if(!i.length){$('err').textContent='꼭 필요한 재료를 한 개 이상 적어 주세요.';return}
+ const r={id:edit||'m'+Date.now(),n,t:Math.max(1,parseInt($('f-time').value)||15),d:+$('f-diff').value||1,i,o:list($('f-opt').value),s:list($('f-sea').value),st:$('f-steps').value.split('\n').map(s=>s.trim()).filter(Boolean)};
+ const k=S.mine.findIndex(x=>x.id===r.id);if(k>=0)S.mine[k]=r;else S.mine.push(r);
+ dlg.close();$('frm').reset();draw();show(r.id);
+});
+let gone=null,tt=0;
+$('res').addEventListener('click',e=>{
+ const ed=e.target.closest('[data-ed]'),del=e.target.closest('[data-del]');
+ if(ed)openForm(S.mine.find(r=>r.id===ed.dataset.ed));
+ if(del){
+  const k=S.mine.findIndex(r=>r.id===del.dataset.del);if(k<0)return;
+  gone={r:S.mine[k],k};S.mine.splice(k,1);draw();
+  $('tmsg').textContent=`'${gone.r.n}' 삭제했어요`;$('toast').classList.add('on');
+  clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),6000);
+ }
+});
+$('undo').addEventListener('click',()=>{if(!gone)return;S.mine.splice(gone.k,0,gone.r);const id=gone.r.id;gone=null;$('toast').classList.remove('on');draw();show(id)});
+
+addEventListener('claude:export',e=>e.detail.setRows('#res',[...groups.ready,...groups.near,...groups.rest].map(o=>({'요리':o.r.n,'분류':!o.miss.length?'지금 바로':o.miss.length<=2&&o.got?'1~2개 더':'나머지','시간':o.r.t+'분','난이도':DIFF[o.r.d],'재료':o.r.i.join(', '),'부족한 것':o.miss.join(', '),'만드는 법':o.r.st.join(' / ')}))));
+
+tab(S.tab||(S.sample?'ing':'res'));
+draw();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
