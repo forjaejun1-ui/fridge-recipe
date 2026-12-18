@@ -95,6 +95,8 @@ details ol li{margin-bottom:4px}
 .note{font-size:13px;color:var(--mute);margin-top:8px}
 
 .cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.soft{color:var(--mute);font-size:14px;margin:-4px 0 8px}
+.found{font-size:15px;font-weight:700;margin:0 0 14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .kc{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-weight:500;white-space:nowrap}
 .kc small{color:var(--mute);font-weight:400}
 .kc[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
@@ -142,7 +144,9 @@ form textarea{min-height:110px;resize:vertical}
  #pick b{font-size:22px}
  main .in{padding-block:12px 100px}
  body[data-tab=ing] #resw,body[data-tab=res] aside{display:none}
- .cats{position:sticky;top:0;z-index:2;background:var(--bg);margin:0 -16px 10px;padding:8px 16px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ .rtop{position:sticky;top:0;z-index:2;background:var(--bg);margin:0 -16px 10px;padding:8px 16px 0}
+ .rtop .srch{position:static;padding:0;margin:0 0 8px}
+ .cats{margin:0 -16px;padding:0 16px 8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
  aside h2{display:none}
  .srch{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0;margin:0}
  .chip{min-height:44px;padding:0 15px;font-size:16px}
@@ -211,7 +215,7 @@ form textarea{min-height:110px;resize:vertical}
    <div id="ings"></div>
    <p class="note" id="sample"></p>
   </aside>
-  <section id="resw"><div id="cats" class="cats" role="group" aria-label="분류"></div><div id="res" aria-live="polite"></div></section>
+  <section id="resw"><div class="rtop"><div class="srch"><input id="rq" type="search" placeholder="요리·재료로 찾기 (예: 김치, 라면, 닭)" autocomplete="off" aria-label="요리나 재료로 찾기"></div><div id="cats" class="cats" role="group" aria-label="분류"></div></div><div id="res" aria-live="polite"></div></section>
  </div>
 </main>
 <nav id="tabs" role="tablist" aria-label="화면 전환"><button type="button" role="tab" id="t-ing" data-t="ing">냉장고<b id="b-ing">0</b></button><button type="button" role="tab" id="t-res" data-t="res">바로 가능<b id="b-res">0</b></button></nav>
@@ -293,20 +297,28 @@ function drawIngs(){
  $('sample').textContent=S.sample?'처음이라 예시로 몇 개 눌러 뒀어요. 내 냉장고에 맞게 바꿔 보세요.':'';
 }
 
+// 꼭 있어야 하는 양념(요리 맛을 정하는 것). 나머지 양념(맛술·올리고당 등)은 없어도 만들 수 있다고 본다.
+const CORE=new Set(['고추장','된장','카레가루','마요네즈','케첩','식초','쯔란','살사']);
 function score(r){
- const need=[...r.i,...r.s].map(x=>x[0]),miss=need.filter(x=>!has(x)),got=r.i.filter(x=>has(x[0])&&!FREE.has(norm(x[0]))).length;
- return {r,miss,got};
+ const isCore=x=>{const k=norm(x);return CORE.has(k)||r.n.includes(k)};
+ const miss=[...r.i.map(x=>x[0]),...r.s.map(x=>x[0]).filter(isCore)].filter(x=>!has(x));
+ const soft=r.s.map(x=>x[0]).filter(x=>!isCore(x)&&!has(x));
+ const main=r.i.filter(x=>!FREE.has(norm(x[0]))),got=main.filter(x=>has(x[0])).length;
+ return {r,miss,soft,got,rate:main.length?got/main.length:0};
 }
-const pick=r=>(S.kind==='전체'||r.c===S.kind)&&(!S.easy||r.tag.includes('초간단'));
+let rq='';
+const hit=r=>{if(!rq)return true;const k=norm(rq);return r.n.includes(rq)||[...r.i,...r.o,...r.s].some(([x])=>x.includes(rq)||norm(x)===k)||r.tag.includes(rq)};
+const pick=r=>(S.kind==='전체'||r.c===S.kind)&&(!S.easy||r.tag.includes('초간단'))&&hit(r);
 function card(o){
  const r=o.r,mine=String(r.id)[0]==='m';
- const pl=(xs,cls)=>xs.map(([x,a])=>{const fr=FREE.has(norm(x));return `<li class="${fr?'f':has(x)?'y':cls}">${esc(x)}${a?` <small>${esc(a)}</small>`:''}</li>`}).join('');
+ const pl=(xs,cls)=>xs.map(([x,a])=>{const fr=FREE.has(norm(x));return `<li class="${fr?'f':has(x)?'y':o.soft.includes(x)?'o':cls}">${esc(x)}${a?` <small>${esc(a)}</small>`:''}</li>`}).join('');
  const src=r.src.length?`<p class="src">${r.src.slice(0,2).map((u,k)=>/^https?:\/\//.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${/youtu/.test(u)?'영상 보기'+(r.yt?' ('+esc(r.yt)+')':''):'출처'+(r.src.length>1?' '+(k+1):'')}</a>`:'').join(' · ')}</p>`:'';
  const tags=[r.c,...r.tag].map(t=>`<span class="tag${t==='초간단'||t==='양념만'?' easy':''}">${esc(t)}</span>`).join('');
  return `<article class="card" id="c-${esc(r.id)}">
  <h3>${esc(r.n)}</h3>
  <div class="meta">${tags}${r.t?`<span>${esc(r.t)}분</span>`:''}<span>${DIFF[r.d]||'쉬움'}</span>${r.sv?`<span>${esc(r.sv)}인분 기준</span>`:''}${mine?'<span class="tag mine">내 레시피</span>':''}</div>
  ${o.miss.length?`<p class="lack">부족: ${o.miss.map(esc).join(', ')}</p>`:''}
+ ${o.soft.length?`<p class="soft">없어도 돼요: ${o.soft.map(esc).join(', ')}</p>`:''}
  <ul class="pills">${pl(r.i,'n')}</ul>
  ${r.s.length?`<p class="lbl">양념</p><ul class="pills">${pl(r.s,'n')}</ul>`:''}
  ${r.o.length?`<p class="lbl">있으면 좋아요</p><ul class="pills">${pl(r.o,'o')}</ul>`:''}
@@ -321,17 +333,20 @@ function drawCats(){
  $('cats').innerHTML=KINDS.map(k=>`<button type="button" class="kc" data-k="${k}" aria-pressed="${S.kind===k}">${k} <small>${n(k)}</small></button>`).join('')+`<button type="button" class="kc ez" id="ez" aria-pressed="${!!S.easy}">초간단만</button>`;
 }
 function drawRes(){
- const sc=all().filter(pick).map(score),sort=(a,b)=>a.miss.length-b.miss.length||b.got-a.got||(a.r.t||99)-(b.r.t||99);
+ const sc=all().filter(pick).map(score),sort=(a,b)=>a.miss.length-b.miss.length||b.got-a.got||a.soft.length-b.soft.length||(a.r.t||99)-(b.r.t||99);
+ const like=(a,b)=>b.got-a.got||b.rate-a.rate||a.miss.length-b.miss.length;
  groups={ready:sc.filter(o=>!o.miss.length).sort(sort),near:sc.filter(o=>o.miss.length&&o.miss.length<=2&&o.got>0).sort(sort)};
- groups.rest=sc.filter(o=>!groups.ready.includes(o)&&!groups.near.includes(o)).sort(sort);
+ groups.like=sc.filter(o=>o.miss.length>2&&o.got>0).sort(like);
+ groups.rest=sc.filter(o=>o.miss.length&&!o.got).sort(sort);
  const restOpen=$('rest')?.open;$('b-res').textContent=groups.ready.length;
  drawCats();
- $('res').innerHTML=`
- <div class="grp"><h2>지금 바로 가능<small>${groups.ready.length}개</small></h2>
- ${groups.ready.length?`<div class="cards">${groups.ready.map(card).join('')}</div>`:'<p class="empty">아직 다 갖춘 요리가 없어요. 냉장고 탭에서 재료를 더 눌러 보세요.</p>'}</div>
- <div class="grp"><h2>1~2개만 더 있으면<small>${groups.near.length}개</small></h2>
- ${groups.near.length?`<div class="cards">${groups.near.map(card).join('')}</div>`:'<p class="empty">조금만 더 사면 되는 요리가 없어요.</p>'}</div>
- <details id="rest"${restOpen?' open':''}><summary>나머지 레시피 ${groups.rest.length}개 보기</summary><div class="cards">${groups.rest.map(card).join('')}</div></details>`;
+ const sec=(t,xs,empty)=>`<div class="grp"><h2>${t}<small>${xs.length}개</small></h2>${xs.length?`<div class="cards">${xs.map(card).join('')}</div>`:`<p class="empty">${empty}</p>`}</div>`;
+ $('res').innerHTML=(rq?`<p class="found">'${esc(rq)}' 들어간 요리 ${sc.length}개 <button type="button" class="link" id="rqx">검색 지우기</button></p>`:'')+
+ sec('지금 바로 가능',groups.ready,rq?'지금 재료로 바로 되는 건 없어요. 아래를 보세요.':'아직 다 갖춘 요리가 없어요. 아래 비슷한 요리를 보거나 냉장고 탭에서 재료를 더 눌러 보세요.')+
+ sec('1~2개만 더 있으면',groups.near,'한두 개만 사면 되는 요리는 없어요.')+
+ (groups.like.length?sec('내 재료가 들어가는 요리',groups.like,''):'')+
+ (groups.rest.length?`<details id="rest"${restOpen||rq?' open':''}><summary>내 재료가 안 들어가는 레시피 ${groups.rest.length}개</summary><div class="cards">${groups.rest.map(card).join('')}</div></details>`:'');
+ if(rq&&!sc.length)$('res').innerHTML=`<p class="found">'${esc(rq)}' 들어간 요리가 없어요. <button type="button" class="link" id="rqx">검색 지우기</button></p>`;
 }
 function draw(){drawIngs();drawRes();save()}
 function setHave(){S.have=[...have];S.sample=false}
@@ -350,6 +365,10 @@ $('cats').addEventListener('click',e=>{
  save();drawRes();
 });
 $('q').addEventListener('input',e=>{q=e.target.value.trim();drawIngs()});
+let rqT=0;
+$('rq').addEventListener('input',e=>{clearTimeout(rqT);rqT=setTimeout(()=>{rq=e.target.value.trim();drawRes()},150)});
+$('rq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
+$('res').addEventListener('click',e=>{if(e.target.id==='rqx'){rq='';$('rq').value='';drawRes();$('rq').focus()}});
 $('q').addEventListener('keydown',e=>{
  if(e.key!=='Enter'||!q)return;e.preventDefault();
  const x=norm(q);if(!known().has(x)&&!S.extra.includes(x))S.extra.push(x);
@@ -363,7 +382,7 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b
 function show(id){
  if(document.body.dataset.tab!=='res')tab('res');
  let c=$('c-'+id);
- if(!c){S.kind='전체';S.easy=false;drawRes();c=$('c-'+id)}
+ if(!c){S.kind='전체';S.easy=false;rq='';$('rq').value='';drawRes();c=$('c-'+id)}
  if(!c)return;
  const rd=c.closest('#rest');if(rd)rd.open=true;
  c.querySelector('details').open=true;
@@ -372,7 +391,7 @@ function show(id){
 }
 let last='';
 $('rand').addEventListener('click',()=>{
- let pool=groups.ready.length?groups.ready:groups.near.length?groups.near:groups.rest;
+ let pool=[groups.ready,groups.near,groups.like,groups.rest].find(g=>g.length)||[];
  if(pool.length>1)pool=pool.filter(o=>o.r.id!==last);
  const o=pool[Math.floor(Math.random()*pool.length)];if(!o)return;last=o.r.id;
  const why=!o.miss.length?'지금 바로 만들 수 있어요':'부족: '+o.miss.join(', ');
