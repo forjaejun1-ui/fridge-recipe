@@ -1,7 +1,7 @@
 // 냉장고 털이: 인터넷 없이도 열리게 앱 파일을 폰에 저장해 둔다.
 // 파일을 고치면 VER 숫자를 올려야 폰에 새 버전이 들어간다.
-const VER = 'fridge-v1';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
+const VER = 'fridge-v2';
+const SHELL = ['./', 'index.html', 'recipes.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VER).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
